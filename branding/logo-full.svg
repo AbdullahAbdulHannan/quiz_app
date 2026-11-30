@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560"><rect width="1600" height="560" fill="#F6F5FB"/>
+<g transform="translate(20,20) scale(0.5)"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A5CFF"/><stop offset="1" stop-color="#4527D6"/></linearGradient></defs><rect width="1024" height="1024" rx="230" fill="url(#g2)"/>
+  <polygon points="512.0,198.5 783.5,355.2 783.5,668.8 512.0,825.5 240.5,668.8 240.5,355.2" fill="#fff" stroke="#fff" stroke-width="66.5" stroke-linejoin="round"/>
+  <circle cx="504.4" cy="504.4" r="131.1" fill="none" stroke="#5B3DF5" stroke-width="55.099999999999994"/>
+  <polygon points="624.1,553.8 685.0,589.0 685.0,659.2 624.1,694.4 563.2,659.2 563.2,589.0" fill="#F5A524" stroke="#fff" stroke-width="24.7" stroke-linejoin="round"/></g>
+<text x="590" y="350" font-family="Inter, Helvetica, Arial, sans-serif" font-weight="800" font-size="210" fill="#14112E">Quiz<tspan fill="#5B3DF5">Hive</tspan></text>
+<text x="596" y="440" font-family="Inter, Helvetica, Arial, sans-serif" font-weight="500" font-size="62" fill="#6B6885">Play free. Learn together.</text></svg>

@@ -1,0 +1,7 @@
+{
+  "name": "quizhive-supabase-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node sql.test.mjs && node functions.test.mjs && node --test import.test.mjs math.test.mjs" },
+  "dependencies": { "@electric-sql/pglite": "^0.5.16" }
+}

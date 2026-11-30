@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "QuizHive",
+    "slug": "quizhive",
+    "scheme": "quizhive",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow QuizHive to take photos of math questions.",
+          "photosPermission": "Allow QuizHive to choose photos of math questions.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow QuizHive to save your certificate to your photos.",
+          "savePhotosPermission": "Allow QuizHive to save your certificate to your photos.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#5B3DF5"
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.quizhive.app"
+    },
+    "android": {
+      "package": "com.quizhive.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#5B3DF5",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "extra": {
+      "supportEmail": "support@example.com"
+    }
+  }
+}

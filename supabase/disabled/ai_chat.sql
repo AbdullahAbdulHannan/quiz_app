@@ -1,0 +1,85 @@
+-- AI CHAT (PAUSED). Every line below is commented out on purpose. To enable, remove the leading "-- " and run it
+-- as a new migration (for example supabase/migrations/2027xxxx_ai_chat.sql).
+--
+-- create table public.plans (
+--   id text primary key, name text not null, months int not null,
+--   price_pkr int not null, price_usd int not null, daily_messages int not null default 50,
+--   creem_product_id text, active boolean not null default true
+-- );
+-- insert into public.plans (id, name, months, price_pkr, price_usd, daily_messages) values
+--   ('monthly', 'AI Tutor, 1 month', 1, 1500, 6, 50),
+--   ('quarterly', 'AI Tutor, 3 months', 3, 3600, 14, 50);
+--
+-- create table public.subscriptions (
+--   user_id uuid primary key references public.profiles (id) on delete cascade,
+--   plan_id text not null references public.plans (id),
+--   expires_at timestamptz not null
+-- );
+--
+-- create table public.chat_messages (
+--   id bigint generated always as identity primary key,
+--   user_id uuid not null references public.profiles (id) on delete cascade,
+--   role text not null check (role in ('user', 'assistant')),
+--   content text not null,
+--   hidden boolean not null default false,   -- "clear chat" hides messages but they still count toward limits
+--   created_at timestamptz not null default now()
+-- );
+-- create index chat_user_idx on public.chat_messages (user_id, id);
+--
+-- alter table public.plans enable row level security;
+-- alter table public.subscriptions enable row level security;
+-- alter table public.chat_messages enable row level security;
+-- revoke all on public.plans, public.subscriptions, public.chat_messages from anon, authenticated;
+-- alter table public.settings add column free_ai_messages int not null default 5;
+--
+-- -- The orders table currently pays for tutoring sessions only. To sell plans too, make session_id nullable,
+-- -- add `plan_id text references public.plans (id)` and handle it in _mark_paid (extend the subscription by plan.months).
+--
+-- -- status for the chat screen
+-- create function public.ai_status() returns jsonb
+-- language plpgsql stable security definer set search_path = public, pg_temp as $$
+-- declare
+--   v_uid uuid := public._me(); sub public.subscriptions; p public.plans; s public.settings;
+--   v_total int; v_today int; v_limit int; v_active boolean;
+-- begin
+--   select * into s from public.settings where id = 1;
+--   select * into sub from public.subscriptions where user_id = v_uid;
+--   v_active := found and sub.expires_at > now();
+--   select count(*) into v_total from public.chat_messages where user_id = v_uid and role = 'user';
+--   select count(*) into v_today from public.chat_messages
+--     where user_id = v_uid and role = 'user' and created_at >= date_trunc('day', now() at time zone 'utc');
+--   select * into p from public.plans where id = sub.plan_id;
+--   v_limit := coalesce(p.daily_messages, 50);
+--   return jsonb_build_object(
+--     'subscribed', v_active,
+--     'expiresAt', case when v_active then public._ms(sub.expires_at) end,
+--     'freeLeft', case when v_active then null else greatest(0, s.free_ai_messages - v_total) end,
+--     'dailyLeft', case when v_active then greatest(0, v_limit - v_today) end,
+--     'canSend', case when v_active then v_today < v_limit else v_total < s.free_ai_messages end
+--   );
+-- end $$;
+--
+-- create function public.ai_history() returns jsonb
+-- language sql stable security definer set search_path = public, pg_temp as $$
+--   select coalesce(jsonb_agg(jsonb_build_object('id', id, 'role', role, 'content', content) order by id), '[]'::jsonb)
+--   from (select * from public.chat_messages where user_id = public._me() and not hidden order by id desc limit 100) x
+-- $$;
+--
+-- create function public.ai_clear_history() returns void
+-- language sql security definer set search_path = public, pg_temp as $$
+--   update public.chat_messages set hidden = true where user_id = public._me()
+-- $$;
+--
+-- -- service role only: the ai-chat Edge Function checks the limit, asks Groq, then stores both messages
+-- create function public.ai_prepare(p_user uuid) returns jsonb          -- status + last 20 messages
+-- language plpgsql security definer set search_path = public, pg_temp as $$ ... $$;
+-- create function public.ai_store(p_user uuid, p_user_text text, p_reply text) returns void
+-- language sql security definer set search_path = public, pg_temp as $$
+--   insert into public.chat_messages (user_id, role, content) values (p_user, 'user', p_user_text), (p_user, 'assistant', p_reply)
+-- $$;
+-- (ai_prepare: the same counting as ai_status for p_user, plus the history; copy ai_status and add the messages.)
+--
+-- revoke execute on function public.ai_status(), public.ai_history(), public.ai_clear_history(), public.ai_prepare(uuid),
+--   public.ai_store(uuid, text, text) from public, anon, authenticated;
+-- grant execute on function public.ai_status(), public.ai_history(), public.ai_clear_history() to authenticated;
+-- grant execute on function public.ai_prepare(uuid), public.ai_store(uuid, text, text) to service_role;
